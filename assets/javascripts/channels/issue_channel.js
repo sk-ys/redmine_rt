@@ -116,7 +116,8 @@
               .find("option")
               .map((_, e) => e.value)
               .toArray()
-              .includes(currentValue)
+              .includes(currentValue) ||
+            (Array.isArray(currentValue) && currentValue?.length === 0)
           ) {
             // Update select node options
             $(elem).empty().append($newAttribute.children().clone());
