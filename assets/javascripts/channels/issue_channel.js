@@ -231,16 +231,16 @@
     }
 
     // Update remaining elements in #all_attributes
-    $("#all_attributes")
+    const remainingElements = $("#all_attributes")
       .find("select, input, textarea")
       .filter(
         (_, e) =>
           e.id && !e.getAttribute("onchange")?.includes("updateIssueFrom"),
-      )
-      .each((_, e) => {
-        const result = updateAttribute(e, newAllAttributes);
-        if (result.conflict) return false;
-      });
+      );
+    for (const elem of remainingElements) {
+      const result = updateAttribute(elem, newAllAttributes);
+      if (result.conflict) return false;
+    }
 
     return true;
   };
