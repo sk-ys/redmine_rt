@@ -47,7 +47,12 @@ module RedmineRt
           format.html {
             headers["X-issue-lock-version"] = @issue.lock_version.to_s
 
-            render :partial => 'issues/tabs/history', :layout => false, locals: { tab: { locals: { issue: @issue, journals: [@journal] } } }
+            if visible_journal
+              render :partial => 'issues/tabs/history', :layout => false, locals: { tab: { locals: { issue: @issue, journals: [@journal] } } }
+            else
+              # Nothing to display (e.g. the note has been cleared)
+              head :no_content
+            end
           }
           format.api { render plain: {journal: @journal, details: @journal.details}.to_json }
         end
