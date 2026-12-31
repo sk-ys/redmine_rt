@@ -395,6 +395,11 @@
             }
           }
         
+          if (jqXHR.status === 204) {
+            remove(id);
+            return;
+          }
+
           showMessage(data);
 
           if(existing_item) {
