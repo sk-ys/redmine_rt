@@ -105,6 +105,7 @@
     } else {
       const savedValue = savedAllAttributes[id];
       const isBaseValueEqual = String(savedValue) === String(newValue);
+      const isCurrentValueEqual = String(currentValue) === String(newValue);
       const isValueModified = String(savedValue) !== String(currentValue);
 
       if (isBaseValueEqual) {
@@ -139,7 +140,7 @@
         }
       }
 
-      if (isValueModified || hasSelectValueConflict) {
+      if (!isCurrentValueEqual && (isValueModified || hasSelectValueConflict)) {
         const label = $(`label[for="${id}"]`).text() || id;
         const currentValueDisplayText = toDisplayText(elem, currentValue);
         const newValueDisplayText = toDisplayText($newAttribute, newValue);
@@ -163,9 +164,11 @@
         }
 
         // update value
-        $(elem).val(newValue);
+        if (!isCurrentValueEqual) {
+          $(elem).val(newValue);
+          updated = true;
+        }
         savedAllAttributes[id] = newValue;
-        updated = true;
       } else {
         conflict = true;
       }
