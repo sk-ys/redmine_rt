@@ -74,8 +74,10 @@
 
   const toDisplayText = (elem, value) => {
     if ($(elem).prop("nodeName") === "SELECT") {
-      if (value.length > 0) {
+      if (value.length === 1) {
         return $(elem).find(`option[value=${value}]`).text();
+      } else if (value.length > 1) {
+        return `[${value.map(v => toDisplayText(elem, v)).join(";")}]`;
       } else {
         return "<empty>"
       }
@@ -111,13 +113,16 @@
           $(elem).prop("nodeName") === "SELECT" &&
           $newAttribute.prop("nodeName") === "SELECT"
         ) {
+          const currentValues = Array.isArray(currentValue)
+            ? currentValue
+            : currentValue
+            ? [currentValue]
+            : [];
           if (
-            $newAttribute
-              .find("option")
-              .map((_, e) => e.value)
-              .toArray()
-              .includes(currentValue) ||
-            (Array.isArray(currentValue) && currentValue?.length === 0)
+            currentValues.length === 0 ||
+            currentValues.every(
+              (v) => $newAttribute.find(`option[value='${v}']`).length > 0,
+            )
           ) {
             // Update select node options
             $(elem).empty().append($newAttribute.children().clone());
