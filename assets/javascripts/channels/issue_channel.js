@@ -74,8 +74,10 @@
 
   const toDisplayText = (elem, value) => {
     if ($(elem).prop("nodeName") === "SELECT") {
-      if (value.length > 0) {
+      if (value.length === 1) {
         return $(elem).find(`option[value=${value}]`).text();
+      } else if (value.length > 1) {
+        return `[${value.map(v => toDisplayText(elem, v)).join(";")}]`;
       } else {
         return "<empty>"
       }
@@ -103,6 +105,7 @@
     } else {
       const savedValue = savedAllAttributes[id];
       const isBaseValueEqual = String(savedValue) === String(newValue);
+      const isCurrentValueEqual = String(currentValue) === String(newValue);
       const isValueModified = String(savedValue) !== String(currentValue);
 
       if (isBaseValueEqual) {
@@ -111,13 +114,16 @@
           $(elem).prop("nodeName") === "SELECT" &&
           $newAttribute.prop("nodeName") === "SELECT"
         ) {
+          const currentValues = Array.isArray(currentValue)
+            ? currentValue
+            : currentValue
+            ? [currentValue]
+            : [];
           if (
-            $newAttribute
-              .find("option")
-              .map((_, e) => e.value)
-              .toArray()
-              .includes(currentValue) ||
-            (Array.isArray(currentValue) && currentValue?.length === 0)
+            currentValues.length === 0 ||
+            currentValues.every(
+              (v) => $newAttribute.find(`option[value='${v}']`).length > 0,
+            )
           ) {
             // Update select node options
             $(elem).empty().append($newAttribute.children().clone());
@@ -134,7 +140,7 @@
         }
       }
 
-      if (isValueModified || hasSelectValueConflict) {
+      if (!isCurrentValueEqual && (isValueModified || hasSelectValueConflict)) {
         const label = $(`label[for="${id}"]`).text().replace(/\s\*$/, "") || id;
         const currentValueDisplayText = toDisplayText(elem, currentValue);
         const newValueDisplayText = toDisplayText($newAttribute, newValue);
@@ -172,9 +178,11 @@
         }
 
         // update value
-        $(elem).val(newValue);
+        if (!isCurrentValueEqual) {
+          $(elem).val(newValue);
+          updated = true;
+        }
         savedAllAttributes[id] = newValue;
-        updated = true;
       } else {
         conflict = true;
       }
@@ -237,16 +245,16 @@
     }
 
     // Update remaining elements in #all_attributes
-    $("#all_attributes")
+    const remainingElements = $("#all_attributes")
       .find("select, input, textarea")
       .filter(
         (_, e) =>
           e.id && !e.getAttribute("onchange")?.includes("updateIssueFrom"),
-      )
-      .each((_, e) => {
-        const result = updateAttribute(e, newAllAttributes);
-        if (result.conflict) return false;
-      });
+      );
+    for (const elem of remainingElements) {
+      const result = updateAttribute(elem, newAllAttributes);
+      if (result.conflict) return false;
+    }
 
     return true;
   };
