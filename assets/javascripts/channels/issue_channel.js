@@ -73,17 +73,16 @@
   };
 
   const toDisplayText = (elem, value) => {
-    if ($(elem).prop("nodeName") === "SELECT") {
-      if (value.length === 1) {
-        return $(elem).find(`option[value=${value}]`).text();
-      } else if (value.length > 1) {
-        return `[${value.map(v => toDisplayText(elem, v)).join(";")}]`;
-      } else {
-        return "<empty>"
-      }
-    } else {
-      return String(value);
-    }
+    if ($(elem).prop("nodeName") !== "SELECT") return String(value);
+
+    // A single select returns a string, a multiple select returns an array
+    const texts = [].concat(value ?? [])
+      .filter((v) => v !== "")
+      .map((v) => $(elem).find(`option[value="${v}"]`).text());
+
+    if (texts.length === 0) return "<empty>";
+    if (texts.length === 1) return texts[0];
+    return `[${texts.join(";")}]`;
   }
 
   const updateAttribute = (elem, newAllAttributes) => {
